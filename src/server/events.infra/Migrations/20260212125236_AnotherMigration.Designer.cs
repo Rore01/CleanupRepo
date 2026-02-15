@@ -12,7 +12,7 @@ using events.infra;
 namespace events.infra.Migrations
 {
     [DbContext(typeof(EventsDbContext))]
-    [Migration("20260212093723_AnotherMigration")]
+    [Migration("20260212125236_AnotherMigration")]
     partial class AnotherMigration
     {
         /// <inheritdoc />

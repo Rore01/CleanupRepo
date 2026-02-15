@@ -1,12 +1,22 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { stockImages } from '$lib/shared/stockImages';
+  import { browser } from '$app/environment';
+  import { t, waitTranslations } from '$lib/locales/i18n';
+
 
   export type CrudMode = 'create' | 'update' | 'delete';
   export type FormKind = 'event' | 'category';
 
   export type ActionSuccess = { dto?: any; id?: number; ok?: boolean };
   export type ActionFailure = { errors?: Record<string, string>; values?: Record<string, any> };
+
+  let i18nReady = false;
+  $effect(async () => {
+    if (!browser) return;
+    await waitTranslations();
+    i18nReady = true;
+  });
 
   type Props = {
     form?: ActionFailure & ActionSuccess;
@@ -85,11 +95,11 @@
   {/if}
 
   {#if kind === 'event'}
-    {#if has('eName')}
+    {#if has('eName') && browser}
       {@render fieldInput({
         name: 'eventName',
-        label: 'Event name',
-        placeholder: 'Fat Thursday in Gothenburg',
+        label: $t('eventNameLabel'),
+        placeholder: $t('eventNamePlaceholder'),
         value: values.eventName,
         error: errors.eventName,
         required: true,
@@ -97,10 +107,10 @@
       })}
     {/if}
 
-    {#if has('eType')}
+    {#if has('eType') && browser}
       {@render fieldInput({
         name: 'eventType',
-        label: 'Event type (optional)',
+        label: $t('eventTypeLabel'),
         placeholder: 'food-market',
         value: values.eventType,
         error: errors.eventType,
@@ -188,9 +198,10 @@
       class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       type="submit"
     >
-      {#if mode === 'create'}Create{/if}
-      {#if mode === 'update'}Update{/if}
-      {#if mode === 'delete'}Delete{/if}
+      {#if mode === 'create'}{i18nReady ? $t('submitCreate') : 'Create'}{/if}
+      {#if mode === 'update'}{i18nReady ? $t('submitUpdate') : 'Update'}{/if}
+      {#if mode === 'delete'}{i18nReady ? $t('submitDelete') : 'Delete'}{/if}
+
     </button>
 
     {@render children?.()}

@@ -6,6 +6,18 @@
 <script lang="ts">
   import type { CardData } from '$lib/shared/CardData.svelte';
   import { getImageUrl } from '$lib/shared/stockImages';
+  import { t, waitTranslations } from '$lib/locales/i18n';
+  import { onMount } from 'svelte';
+  import { browser } from '$app/environment';
+
+  let ready = $state (false);
+
+  onMount(async () => {
+    if (browser) {
+      await waitTranslations();
+      ready = true;
+    }
+  });
 
   let { children, data, width = null, height = null, locale = 'en' }:
     { children: any, data: CardData, width: string|null, height: string|null, locale?: string } = $props();
@@ -82,114 +94,106 @@
   const discountPercent = 0.15;
   const attendeeCount = 12847;
 </script>
-
-<article 
-  class="card"
-  style:--bg-image="url({bgUrl})"
-  style:--card-width={width ?? '100%'}
-  style:--card-height={height ?? 'auto'}
->
-  <!-- Background overlay for better text readability -->
-  <div class="card-overlay"></div>
-  
-  <!-- Content container -->
-  <div class="card-content">
-    <!-- Top section: Category badge + Date pill -->
-    <header class="card-header">
-      <span class="category-badge">
-        {data.eventType ?? 'Event'}
-      </span>
-      
-      <span class="date-pill" class:past={isPast} class:today={isToday} class:soon={isSoon}>
-        {#if isToday}
-          Today
-        {:else if isPast}
-          Ended
-        {:else}
-          <!--###ICU-DATE-RELATIVE-CHECK###-->
-          {relativeFormatter.format(daysUntil, 'day')}
-        {/if}
-      </span>
-    </header>
-
-    <!-- Main content -->
-    <div class="card-body">
-      <h2 class="event-title">{data.eventName}</h2>
-      
-      <!--###ICU-TIME-RANGE-CHECK###-->
-      <p class="event-dates">
-        <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
-        </svg>
-        <!--###ICU-DATE-FORMAT-CHECK###-->
-        <span>{dateFormatter.format(data.dateStart)}</span>
-        <span class="date-separator">→</span>
-        <span>{dateFormatter.format(data.dateEnd)}</span>
-      </p>
-
-      <!-- Features tags -->
-      {#if data.features && data.features.length > 0}
-        <div class="features-row">
-          <!--###ICU-LIST-CHECK###-->
-          {#each data.features.slice(0, 3) as feature}
-            <span class="feature-tag">{feature}</span>
-          {/each}
-          {#if data.features.length > 3}
-            <span class="feature-tag more">+{data.features.length - 3}</span>
-          {/if}
-        </div>
-      {/if}
-    </div>
-
-    <!-- Footer: Price + Stats -->
-    <footer class="card-footer">
-      <div class="stats-row">
-        <!--###ICU-PLURALISATION###-->
-        <span class="stat">
-          <span class="stat-value">{ticketCount}</span>
-          <span class="stat-label">{ticketCount === 1 ? 'ticket' : 'tickets'} left</span>
+{#if ready}
+  <article 
+    class="card"
+    style:--bg-image="url({bgUrl})"
+    style:--card-width={width ?? '100%'}
+    style:--card-height={height ?? 'auto'}
+  >
+    <div class="card-overlay"></div>
+    <div class="card-content">
+      <!-- Top section: Category badge + Date pill -->
+      <header class="card-header">
+        <span class="category-badge">
+          {data.eventType ? $t(data.eventType) : $t('event')}
         </span>
         
-        <!--###ICU-DECIMAL-CHECK###-->
-        <span class="stat">
-          <span class="stat-value">{decimalFormatter.format(attendeeCount)}</span>
-          <span class="stat-label">interested</span>
+        <span class="date-pill" class:past={isPast} class:today={isToday} class:soon={isSoon}>
+          {#if isToday}
+            {$t('today')}
+          {:else if isPast}
+            {$t('ended')}
+          {:else}
+            {relativeFormatter.format(daysUntil, 'day')}
+          {/if}
         </span>
-      </div>
-      
-      <div class="price-section">
-        <!--###ICU-PERCENT-CHECK###-->
-        {#if discountPercent > 0}
-          <span class="discount-badge">-{percentFormatter.format(discountPercent)}</span>
+      </header>
+
+      <!-- Main content -->
+      <div class="card-body">
+        <h2 class="event-title">{data.eventName}</h2>
+        
+        <p class="event-dates">
+          <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+          <span>{dateFormatter.format(data.dateStart)}</span>
+          <span class="date-separator">→</span>
+          <span>{dateFormatter.format(data.dateEnd)}</span>
+        </p>
+
+        {#if data.features && data.features.length > 0}
+          <div class="features-row">
+            {#each data.features.slice(0, 3) as feature}
+              <span class="feature-tag">{$t(feature)}</span>
+            {/each}
+            {#if data.features.length > 3}
+              <span class="feature-tag more">
+                {$t('moreFeatures', { values: { count: data.features.length - 3 } })}
+              </span>
+            {/if}
+          </div>
         {/if}
-        <!--###ICU-CURRENCY-CHECK###-->
-        <span class="price">{currencyFormatter.format(priceCents / 100)}</span>
       </div>
-    </footer>
 
-    <!-- Optional child slot -->
-    {#if children}
-      <div class="card-slot">
-        {@render children?.()}
-      </div>
-    {/if}
+      <footer class="card-footer">
+        <div class="stats-row">
+          <span class="stat">
+            <span class="stat-value">{ticketCount}</span>
+            <span class="stat-label">
+              {$t('ticketsLeft', { values: { count: ticketCount } })}
+            </span>
+          </span>
+          
+          <span class="stat">
+            <span class="stat-value">{decimalFormatter.format(attendeeCount)}</span>
+            <span class="stat-label">{$t('interested')}</span>
+          </span>
+        </div>
+        
+        <div class="price-section">
+          {#if discountPercent > 0}
+            <span class="discount-badge">-{percentFormatter.format(discountPercent)}</span>
+          {/if}
+          <span class="price">{currencyFormatter.format(priceCents / 100)}</span>
+        </div>
+      </footer>
 
-    <!-- ============================================================================ -->
-    <!-- ICU TEST PANEL - Toggle visibility for debugging -->
-    <!-- ============================================================================ -->
-    <details class="icu-panel">
-      <summary>ICU Test Data</summary>
-      <div class="icu-grid">
-        <!--###ICU-DATE-TIME-FORMAT-FULL-CHECK###-->
-        <div><span class="icu-label">Full Date:</span> {fullDateFormatter.format(data.dateStart)}</div>
-        <!--###ICU-DISPLAY-NAMES-CHECK###-->
-        <div><span class="icu-label">Locale:</span> {displayNames.of(locale)}</div>
-        <!--###ICU-LIST-FORMAT-FULL###-->
-        <div><span class="icu-label">Features:</span> {listFormatter.format(data.features ?? ['none'])}</div>
-      </div>
-    </details>
-  </div>
-</article>
+      {#if children}
+        <div class="card-slot">
+          {@render children?.()}
+        </div>
+      {/if}
+
+      <details class="icu-panel">
+        <summary>{$t('icuTestData')}</summary>
+        <div class="icu-grid">
+          <div>
+            {$t('icuFullDate', { values: { date: data.dateStart } })}
+          </div>
+          <div>
+           {$t('icuLocale', { values: { locale } })}
+          </div>
+          <div>
+            {$t('icuFeaturesCount', { values: { count: data.features?.length ?? 0 } })}
+          </div>
+        </div>
+      </details>
+    </div>
+  </article>
+{/if}
+
 
 <style>
   .card {

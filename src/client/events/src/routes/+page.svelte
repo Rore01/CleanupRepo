@@ -9,11 +9,19 @@
     import { events } from "$lib/shared/CardDTO.svelte";
     import { type EventData } from "$lib/shared/CardDTO.svelte";
 	import { onMount } from "svelte";
+    import {browser} from '$app/environment';
+    import {setupI18n, waitTranslations, t} from "$lib/locales/i18n";
 
 let { navigation } = $props() as { page: any, navigation: any}
 
-
+let i18nReady = $state (false);
 onMount(async () => {
+    if(browser)
+    {
+        setupI18n();
+        await waitTranslations();
+        i18nReady = true;
+    }
     await getItems();
 })
 
@@ -117,14 +125,18 @@ $inspect(items)
 </script>
 
 
-<a href='./addevent'>Add new Event</a>
+{#if browser && i18nReady}
+  <a href="./addevent">{$t('addNewEvent')}</a>
+{/if}
 <Eventlist bind:items>
     {#snippet row({data}: {data: cardItem})}
         <EventCard {...data as cardItem}>
             <p>Child of EventCard</p>
         </EventCard>
     {/snippet}
-    <p>EventList child</p>
+    {#if browser && i18nReady}
+        <p>{$t('EventListchild')}</p>
+    {/if}
 </Eventlist>
 
 
