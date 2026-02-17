@@ -10,7 +10,7 @@
     import { type EventData } from "$lib/shared/CardDTO.svelte";
 	import { onMount } from "svelte";
     import {browser} from '$app/environment';
-    import {setupI18n, waitTranslations, t} from "$lib/locales/i18n";
+    import {setupI18n, waitTranslations, t, setLanguage, locale} from "$lib/locales/i18n";
 
 let { navigation } = $props() as { page: any, navigation: any}
 
@@ -126,6 +126,26 @@ $inspect(items)
 
 
 {#if browser && i18nReady}
+
+        <button
+    type="button"
+    on:click={() => setLanguage('en')}
+    aria-pressed={$locale === 'en'}
+    >e
+    English
+    </button>
+    <br>
+
+    <button
+    type="button"
+    on:click={() => setLanguage('sv')}
+    aria-pressed={$locale === 'sv'}
+    >
+    Svenska
+    </button>
+    <br>
+    <br>
+
   <a href="./addevent">{$t('addNewEvent')}</a>
 {/if}
 <Eventlist bind:items>
